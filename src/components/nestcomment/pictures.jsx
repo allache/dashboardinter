@@ -1,0 +1,1 @@
+import { Card, Image } from 'antd'; // Add Image to your antd imports

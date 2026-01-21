@@ -1,0 +1,3 @@
+   {comments.map((c) => (
+          <CommentItem key={c.degree} comment={c} onAddReply={handleAddReply} />
+        ))}

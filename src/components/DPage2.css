@@ -1,0 +1,24 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+}
+.card {
+  height: 300px; 
+  padding: 16px;
+}
+
+.card canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+.card {
+
+  background: #dae9e9;
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
