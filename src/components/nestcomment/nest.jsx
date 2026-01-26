@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Avatar, Button, Input, Space, Typography, Tooltip } from "antd";
-import { Card, Image } from "antd"; // Add Image to your antd imports
+import { Card, Image } from "antd";
 import {
   LikeFilled,
   LikeOutlined,
@@ -8,11 +8,15 @@ import {
   DislikeOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import initialComments from "./comments.json";
+import initialData from "./comments.json";
 import "./button.css";
-import img02 from '../../assets/img02.jpg';
+import img02 from "../../assets/img02.jpg";
 import img01 from "../../assets/img01.jpg";
-import { useEffect } from "react";
+import img03 from "../../assets/img03.jpg";
+import img04 from "../../assets/img04.jpg";
+import img05 from "../../assets/img05.jpg";
+import img06 from "../../assets/img06.jpg";
+
 import { Layout, List } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
 
@@ -32,8 +36,6 @@ const CommentItem = ({ comment, onAddReply }) => {
       setAction(null);
       setLikes((prev) => prev - 1);
     } else {
-      // If switching from dislike to like, we only add 1 to count
-      // but we change the active state
       setAction("liked");
       setLikes((prev) => prev + 1);
     }
@@ -47,11 +49,9 @@ const CommentItem = ({ comment, onAddReply }) => {
       setAction("disliked");
     }
   };
-
-
-
-
-
+//{post.media?.type === 'image' && <img src={post.media.url} />}
+//{post.media?.type === 'video' && <video src={post.media.url} controls />}
+//{!post.media && <p>{post.description}</p>}
   const handleReplySubmit = () => {
     if (!replyText.trim()) return;
     onAddReply(comment.id, replyText);
@@ -163,7 +163,6 @@ const CommentItem = ({ comment, onAddReply }) => {
             </div>
           )}
 
-          {/* Children with a Vertical Thread Line */}
           <div
             style={{
               marginLeft: 4,
@@ -186,33 +185,27 @@ const CommentItem = ({ comment, onAddReply }) => {
 };
 
 export default function Nest() {
-  const [comments, setComments] = useState(initialComments);
-  const [searchValue, setSearchText] = useState("");
+  const [comments, setComments] = useState(initialData.comments);
+  const [posts] = useState(initialData.posts);
+  const [selectedPostId, setSelectedPostId] = useState("150");
   const [selected, setSelected] = useState(1);
   const colors = ["#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444"];
+  
+  const selectedPost = posts.find((p) => p.id === selectedPostId);
+  const postComments = comments.filter((c) => c.postedid === selectedPostId);
 
- const headerPost = comments.find(c => c.postedid === searchValue);
-
-console.log("headerPost:", headerPost);
-  useEffect(() => {
-    console.log("Selected changed to:", selected);
-  }, [selected]);
-  const handleSearch = (e) => {
-    setSearchText(e.target.value);
-    //console.log("Searching for:", value);
-    console.log("searchValue:", searchValue);
-    // You can add logic here to filter 'comments' based on the value
+    // Map image names to imported images
+  const getImage = (imageName) => {
+    const imageMap = {
+      "img01.jpg": img01,
+      "img02.jpg": img02,
+      "img03.jpg": img03,
+      "img04.jpg": img04,
+      "img05.jpg": img05,
+      "img06.jpg": img06
+    };
+    return imageMap[imageName] || img01; // Default to img01 if not found
   };
-
-
-  const buttons = [1, 2, 3, 4, 5];
-
-  const handleClick = (id) => {
-    ("3");
-    console.log(`Button ${id} clicked!`);
-    setSelected(id);
-  };
-
   const handleAddReply = (parentId, text) => {
     const updateNodes = (list) => {
       return list.map((node) => {
@@ -225,6 +218,8 @@ console.log("headerPost:", headerPost);
                 id: Date.now().toString(),
                 author: "Guest User",
                 content: text,
+                colordegree: "#22c55e",
+                degree: "1",
                 children: [],
               },
             ],
@@ -237,152 +232,159 @@ console.log("headerPost:", headerPost);
     };
     setComments(updateNodes(comments));
   };
+
+  const buttons = [1, 2, 3, 4, 5];
+
+  const handleClick = (id) => {
+    setSelected(id);
+  };
+
   return (
     <>
       <div
         style={{
           display: "flex",
-          height: "100vh", // Full screen height
+          height: "100vh",
           backgroundColor: "#f0f2f5",
           fontFamily: "Segoe UI, Arial, sans-serif",
         }}
       >
-        {/* --- LEFT SIDE: THE POST --- */}
-
+        {/* --- LEFT SIDE: POSTS LIST --- */}
         <div
           style={{
-            flex: "1", // Takes up 60% of the space
+            flex: "1",
             padding: "20px",
             borderRight: "1px solid #ddd",
             backgroundColor: "#fff",
             overflowY: "auto",
           }}
         >
+          <Title level={3} style={{ marginBottom: "20px" }}>
+            Posts
+          </Title>
 
+       {posts.map((post) => (
+  <Card
+    key={post.id}
+    style={{
+      marginBottom: "20px",
+      cursor: "pointer",
+      border:
+        selectedPostId === post.id ? "2px solid #1890ff" : "1px solid #ddd",
+      backgroundColor:
+        selectedPostId === post.id ? "#f0f5ff" : "#fff",
+    }}
+    onClick={() => setSelectedPostId(post.id)}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        marginBottom: "12px",
+      }}
+    >
+      <Avatar size={40} style={{ backgroundColor: "#87d068" }}>
+        {post.author.charAt(0)}
+      </Avatar>
+      <div style={{ marginLeft: "10px" }}>
+        <Text strong style={{ display: "block" }}>
+          {post.author}
+        </Text>
+        <Text type="secondary" style={{ fontSize: "12px" }}>
+          {post.date}
+        </Text>
+      </div>
+    </div>
 
-                                    {/* ---  ///// the search bar container ///// --- */}
+    <Image
+      width="100%"
+      src={getImage(post.image)}
+      
+      alt="test"
+      style={{ borderRadius: "8px" }}
+    />
 
-
-          <Layout
-            style={{
-              maxWidth: "400px", // Limits the "length" across the screen
-                 marginBottom: "40px",
-              margin: "20 auto", // Centers the layout on the page
-              minHeight: "15vh",
-              background: "#f5f5f5",
-              border: "1px solid #ddd", // Optional: to see the container boundaries
-           
-            }}
-          >
-            <Header
-              style={{
-                background: "#fff",
-                borderBottom: "1px solid #eaeaea",
-                padding: "0 20px",
-              }}
-            >
-              <Title level={3} style={{ margin: 0, lineHeight: "64px" }}>
-                Searching Post
-              </Title>
-            </Header>
-
-            {/* Content */}
-            <Content style={{ padding: "20px" }}>
-              <Input
-                placeholder="Search..."
-                prefix={<SearchOutlined/>}
-              // value={searchValue}
-                size="large"
-                borderBottom = "10px solid #eaeaea"
-                onPressEnter={(e) => handleSearch(e)} 
-                //onChange={(e) => {handleSearch()} } 
-    
-    /* Trigger the function when Enter is pressed */
-               allowClear
-              />
-            </Content>
-
-          </Layout>
-
-
-                                            {/* ---  ///// end of search bar container ///// --- */}
-          <div                                     
-            style={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "12px",
-            }}
-          >
-            <Avatar size={40} style={{ backgroundColor: "#87d068" }}>
-              MZ
-            </Avatar>
-            <div style={{ marginLeft: "10px" }}>
-              <Text strong style={{ display: "block" }}>
-                Mark Zuckerberg
-              </Text>
-              <Text type="secondary" style={{ fontSize: "12px" }}>
-                January 15 at 11:30 AM
-              </Text>
-            </div>
-          </div>
-          <Text
-            style={{ fontSize: "15px", display: "block", marginBottom: "12px" }}
-          >
-            Just launched the new workspace! What do you all think? 🚀
-          </Text>
-          <Image
-            width="100%"
-            src={img01}
-            alt="test"
-            style={{ borderRadius: "8px" }}
-          />
-          <Typography.Title
-            level={4}
-            style={{ fontSize: "18px", marginTop: 0 }}
-          >
-            Comments
-          </Typography.Title>
-          {comments.map((c) => (
-            <CommentItem key={c.id} comment={c} onAddReply={handleAddReply} />
-          ))}
+    <Text
+      style={{ fontSize: "15px", display: "block", marginBottom: "12px" }}
+    >
+      {post.description}
+    </Text>
+  </Card>
+))}
         </div>
 
-        {/* --- RIGHT SIDE: THE COMMENTS --- */}
-
+        {/* --- RIGHT SIDE: SELECTED POST & COMMENTS --- */}
         <div
           style={{
-            flex: "1", // Takes up 40% of the space
+            flex: "1",
             padding: "20px",
-            overflowY: "auto", // Allows comments to scroll independently
+            overflowY: "auto",
             backgroundColor: "#fff",
           }}
         >
-        
+          {selectedPost && (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginBottom: "12px",
+                }}
+              >
+                <Avatar size={40} style={{ backgroundColor: "#87d068" }}>
+                  {selectedPost.author.charAt(0)}
+                </Avatar>
+                <div style={{ marginLeft: "10px" }}>
+                  <Text strong style={{ display: "block" }}>
+                    {selectedPost.author}
+                  </Text>
+                  <Text type="secondary" style={{ fontSize: "12px" }}>
+                    {selectedPost.date}
+                  </Text>
+                </div>
+              </div>
 
-<div className="button-container">
-  {buttons.map((id, index) => (
-    <button
-      key={id}
-      className={`square-button ${selected === id ? "active" : ""}`}
-      style={{ "--btn-color": colors[index] }} // Pass the color to CSS
-      onClick={() => handleClick(id)}
-    >
-      {id}
-    </button>
-  ))}
-</div>
-          button
-          <Typography.Title
-            level={4}
-            style={{ fontSize: "18px", marginTop: 0 }}
-          >
-            Comments
-          </Typography.Title>
-          {comments
-            .filter((c) => c.degree === selected.toString())
-            .map((c) => (
-              <CommentItem key={c.id}  comment={c} onAddReply={handleAddReply} />
-            ))}
+              <Image
+                width="100%"
+                src={getImage(selectedPost.image)}
+                alt={selectedPost.description}
+                style={{ borderRadius: "8px", marginBottom: "12px" }}
+              />
+
+              <Text
+                style={{ fontSize: "15px", display: "block", marginBottom: "20px" }}
+              >
+                {selectedPost.description}
+              </Text>
+
+              <div className="button-container" style={{ marginBottom: "20px" }}>
+                {buttons.map((id, index) => (
+                  <button
+                    key={id}
+                    className={`square-button ${selected === id ? "active" : ""}`}
+                    style={{ "--btn-color": colors[index] }}
+                    onClick={() => handleClick(id)}
+                  >
+                    {id}
+                  </button>
+                ))}
+              </div>
+
+              <Typography.Title level={4} style={{ fontSize: "18px" }}>
+                Comments
+              </Typography.Title>
+
+              {postComments
+                .filter((c) => c.degree === selected.toString())
+                .map((c) => (
+                  <CommentItem
+                    key={c.id}
+                    comment={c}
+                    onAddReply={handleAddReply}
+                  />
+                ))}
+            </>
+          )}
         </div>
       </div>
     </>
