@@ -10,12 +10,6 @@ import {
 } from "@ant-design/icons";
 import initialData from "./comments.json";
 import "./button.css";
-import img02 from "../../assets/img02.jpg";
-import img01 from "../../assets/img01.jpg";
-import img03 from "../../assets/img03.jpg";
-import img04 from "../../assets/img04.jpg";
-import img05 from "../../assets/img05.jpg";
-import img06 from "../../assets/img06.jpg";
 
 import { Layout, List } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
@@ -194,18 +188,7 @@ export default function Nest() {
   const selectedPost = posts.find((p) => p.id === selectedPostId);
   const postComments = comments.filter((c) => c.postedid === selectedPostId);
 
-    // Map image names to imported images
-  const getImage = (imageName) => {
-    const imageMap = {
-      "img01.jpg": img01,
-      "img02.jpg": img02,
-      "img03.jpg": img03,
-      "img04.jpg": img04,
-      "img05.jpg": img05,
-      "img06.jpg": img06
-    };
-    return imageMap[imageName] || img01; // Default to img01 if not found
-  };
+  
   const handleAddReply = (parentId, text) => {
     const updateNodes = (list) => {
       return list.map((node) => {
@@ -263,7 +246,7 @@ export default function Nest() {
             Posts
           </Title>
 
-       {posts.map((post) => (
+{posts.map((post) => (
   <Card
     key={post.id}
     style={{
@@ -296,13 +279,33 @@ export default function Nest() {
       </div>
     </div>
 
-    <Image
-      width="100%"
-      src={getImage(post.image)}
-      
-      alt="test"
-      style={{ borderRadius: "8px" }}
-    />
+    {post.media?.type === "image" && (
+      <Image
+        width="100%"
+        src={post.image}
+        alt="post"
+        style={{ borderRadius: "8px", marginBottom: "12px" }}
+      />
+    )}
+
+    {post.media?.type === "video" && (
+      <video
+        width="100%"
+        style={{ borderRadius: "8px", marginBottom: "12px" }}
+        controls
+      >
+        <source src={post.image} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+    )}
+
+    {!post.media && (
+      <div style={{ marginBottom: "12px", padding: "12px", backgroundColor: "#f0f2f5", borderRadius: "8px" }}>
+        <Text style={{ fontSize: "14px", color: "#65676b" }}>
+          No media attached
+        </Text>
+      </div>
+    )}
 
     <Text
       style={{ fontSize: "15px", display: "block", marginBottom: "12px" }}
@@ -344,18 +347,33 @@ export default function Nest() {
                 </div>
               </div>
 
-              <Image
-                width="100%"
-                src={getImage(selectedPost.image)}
-                alt={selectedPost.description}
-                style={{ borderRadius: "8px", marginBottom: "12px" }}
-              />
+                          {selectedPost.media?.type === "image" && (
+                <Image
+                  width="100%"
+                  src={selectedPost.image}
+                  alt={selectedPost.image}
+                  style={{ borderRadius: "8px", marginBottom: "12px" }}
+                />
+              )}
 
-              <Text
-                style={{ fontSize: "15px", display: "block", marginBottom: "20px" }}
-              >
-                {selectedPost.description}
-              </Text>
+              {selectedPost.media?.type === "video" && (
+                <video
+                  width="100%"
+                  style={{ borderRadius: "8px", marginBottom: "12px" }}
+                  controls
+                >
+                  <source src={selectedPost.image} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              )}
+
+              {!selectedPost.media && (
+                <div style={{ marginBottom: "12px", padding: "12px", backgroundColor: "#f0f2f5", borderRadius: "8px" }}>
+                  <Text style={{ fontSize: "14px", color: "#65676b" }}>
+                    No media attached
+                  </Text>
+                </div>
+              )}
 
               <div className="button-container" style={{ marginBottom: "20px" }}>
                 {buttons.map((id, index) => (

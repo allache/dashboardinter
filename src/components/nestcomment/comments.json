@@ -3,26 +3,26 @@
     {
       "id": "150",
       "author": "Mark Zuckerberg",
-      "picture": "img03.jpg",
+      "picture": "https://fastly.picsum.photos/id/42/3456/2304.jpg?hmac=dhQvd1Qp19zg26MEwYMnfz34eLnGv8meGk_lFNAJR3g",
          "degree": "2",
       "content": "Great post!",
       "description": "Building the future of social connection! 🚀",
       "date": "January 15 at 11:30 AM",
-      "image": "img01.jpg",
+      "image": "https://fastly.picsum.photos/id/42/3456/2304.jpg?hmac=dhQvd1Qp19zg26MEwYMnfz34eLnGv8meGk_lFNAJR3g",
        "media": {
         "type": "image",
-        "url": "img01.jpg"
+        "url": "https://fastly.picsum.photos/id/42/3456/2304.jpg?hmac=dhQvd1Qp19zg26MEwYMnfz34eLnGv8meGk_lFNAJR3g"
       }
     },
     {
       "id": "160",
       "author": "Bill Gates",
-      "picture": "img03.jpg",
+      "picture": "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
       "content": "Great post!",
       "degree": "2",
       "description": "To the moon and beyond! Innovation never stops 🌙",
       "date": "January 20 at 2:45 PM",
-      "image": "img02.jpg",
+      "image": "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
       "media": {
         "type": "video",
         "url": "video01.mp4"
@@ -31,29 +31,29 @@
     {
       "id": "170",
       "author": "Steve Jobs",
-      "picture": "img04.jpg", 
+      "picture": "https://picsum.photos/id/237/200/300",
       "content": "Great post!رصسيرريسسير",
       "description": "Think different, innovate always! 💡",
       "date": "January 18 at 3:15 PM",
-      "image": "img03.jpg",
+      "image": "https://picsum.photos/id/237/200/300",
         "media": null
     
     },
     {
       "id": "180",
       "author": "Elon Musk",
-      "picture": "img05.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
 
       "content": "Great post!",
 
       "description": "Building the future of social connection! 🚀",
       "date": "January 15 at 11:30 AM",
-      "image": "img04.jpg"
+      "image": "https://picsum.photos/id/237/200/300"
     },
     {
       "id": "190",
       "author": "Jeff Bezos",
-      "picture": "img06.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
             "content": "Great post!",
             
 
@@ -61,17 +61,17 @@
          "degree": "2",
       "description": "Customer obsession drives us forward 📦",
       "date": "January 21 at 1:45 PM",
-      "image": "img05.jpg"
+      "image": "https://picsum.photos/id/237/200/300"
     },
     {
       "id": "200",
       "author": "Satya Nadella",
-      "picture": "img01.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "content": "Great post!",
          "degree": "2",
       "description": "Cloud computing transforms industries ☁️",
       "date": "January 17 at 5:30 PM",
-      "image": "img06.jpg"
+      "image": "https://picsum.photos/id/237/200/300"
     }
   ],
   "comments": [
@@ -80,7 +80,7 @@
       "postedid": "150",
       "author": "i m one",
 
-      "picture": "img02.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "colordegree": "#22c55e",
       "degree": "1",
       "content": "Building the future of social connection!",
@@ -106,7 +106,7 @@
     {
       "id": "4",
       "postedid": "160",
-      "picture": "img02.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m one",
       "colordegree": "#84cc16",
       "degree": "1",
@@ -116,7 +116,7 @@
     {
       "id": "5",
       "postedid": "160",
-      "picture": "img03.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m two",
       "colordegree": "#84cc16",
       "degree": "2",
@@ -126,7 +126,7 @@
     {
       "id": "6",
       "postedid": "160",
-      "picture": "img06.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m for",
       "colordegree": "#f97316",
       "degree": "4",
@@ -136,7 +136,7 @@
     {
       "id": "7",
       "postedid": "150",
-      "picture": "img07.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m five",
       "colordegree": "#ef4444",
       "degree": "5",
@@ -146,7 +146,7 @@
     {
       "id": "8",
       "postedid": "150",
-      "picture": "img07.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m five",
       "colordegree": "#ef4444",
       "degree": "5",
@@ -155,7 +155,7 @@
     },
     {
       "postedid": "170",
-      "picture": "img07.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m twovdvfvfvfvfvfv",
       "colordegree": "#ef4444",
       "degree": "2",
@@ -165,7 +165,7 @@
     {
       "id": "10",
       "postedid": "180",
-      "picture": "img07.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m tree",
       "colordegree": "#ef4444",
       "degree": "3",
@@ -175,7 +175,7 @@
     {
       "id": "11",
       "postedid": "150",
-      "picture": "img07.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m five",
       "colordegree": "#ef4444",
       "degree": "2",
@@ -185,7 +185,7 @@
     {
       "id": "11",
       "postedid": "150",
-      "picture": "img05.jpg",
+      "picture": "https://picsum.photos/id/237/200/300",
       "author": "i m five",
       "colordegree": "#ef4444",
       "degree": "4",
@@ -195,7 +195,7 @@
     {
       "id": "150",
       "postedid": "150",
-      "picture": "img06.jpg",
+      "picture": "https://fastly.picsum.photos/id/53/1280/1280.jpg?hmac=QP5opo-oENp5iFwsSiWH8azQuR0w0bwps6MT6yvhKwA",
       "author": "i m five",
       "colordegree": "#ef4444",
       "degree": "3",
