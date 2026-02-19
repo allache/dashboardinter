@@ -1,0 +1,10 @@
+.nest-bg-root {
+  background: linear-gradient(135deg, #f5f7fa 0%, #eaf4ff 50%, #f0f5ff 100%);
+  transition: background 0.4s ease, color 0.3s ease;
+  min-height: 100vh;
+}
+
+.nest-bg-panel-muted {
+  background-color: #ffffff;
+  transition: background-color 0.3s ease;
+}

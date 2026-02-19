@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Avatar, Button, Input, Space, Typography, Tooltip } from "antd";
+import { Avatar, Button, Input, Space, Typography, Tooltip, DatePicker } from "antd";
 import { Card, Image } from "antd";
 import {
   LikeFilled,
@@ -10,9 +10,12 @@ import {
 } from "@ant-design/icons";
 import initialData from "./comments.json";
 import "./button.css";
+import "./nest-bg.css";
+import axios from "axios";
 
 import { Layout, List } from "antd";
 import { SearchOutlined } from "@ant-design/icons";
+import dayjs from "dayjs";
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -43,9 +46,9 @@ const CommentItem = ({ comment, onAddReply }) => {
       setAction("disliked");
     }
   };
-//{post.media?.type === 'image' && <img src={post.media.url} />}
-//{post.media?.type === 'video' && <video src={post.media.url} controls />}
-//{!post.media && <p>{post.description}</p>}
+  //{post.media?.type === 'image' && <img src={post.media.url} />}
+  //{post.media?.type === 'video' && <video src={post.media.url} controls />}
+  //{!post.media && <p>{post.description}</p>}
   const handleReplySubmit = () => {
     if (!replyText.trim()) return;
     onAddReply(comment.id, replyText);
@@ -89,11 +92,9 @@ const CommentItem = ({ comment, onAddReply }) => {
                 fontSize: "12px",
                 cursor: "pointer",
                 fontWeight: "700",
-                color: action === "liked" ? "#0866ff" : "#65676b",
+                color: "#0866ff", // Updated to match square-button color
               }}
-            >
-              Like
-            </Text>
+            ></Text>
             <Text
               onClick={handleDislike}
               style={{
@@ -183,26 +184,37 @@ export default function Nest() {
   const [posts] = useState(initialData.posts);
   const [selectedPostId, setSelectedPostId] = useState("150");
   const [selected, setSelected] = useState(1);
+  const [filteredPosts, setFilteredPosts] = useState(initialData.posts);
+  const [dateRange, setDateRange] = useState([null, null]);
   const colors = ["#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444"];
-  
+
   const selectedPost = posts.find((p) => p.id === selectedPostId);
   const postComments = comments.filter((c) => c.postedid === selectedPostId);
 
-  
-  const handleAddReply = (parentId, text) => {
+  const countNodeDegree = (node, deg) => {
+    let cnt = node.degree === deg ? 1 : 0;
+    if (node.children && node.children.length) {
+      for (const child of node.children) {
+        cnt += countNodeDegree(child, deg);
+      }
+    }
+    return cnt;
+  };
+
+  const handleAddReply = async (parentId, text) => {
     const updateNodes = (list) => {
       return list.map((node) => {
         if (node.id === parentId) {
           return {
             ...node,
             children: [
-              ...node.children,
+              ...(node.children || []),
               {
                 id: Date.now().toString(),
                 author: "Guest User",
                 content: text,
-                colordegree: "#22c55e",
-                degree: "1",
+                colordegree: "#3df433",
+                degree: "0",
                 children: [],
               },
             ],
@@ -213,7 +225,22 @@ export default function Nest() {
         return node;
       });
     };
-    setComments(updateNodes(comments));
+
+    // Optimistic local update while persisting to server
+    setComments((prev) => updateNodes(prev));
+
+    try {
+      const res = await axios.post("http://localhost:4000/api/reply", {
+        parentId,
+        text,
+        
+      });
+      if (res.data && res.data.comments) {
+        setComments(res.data.comments);
+      }
+    } catch (err) {
+      console.error("Failed to save reply to server, kept local change", err);
+    }
   };
 
   const buttons = [1, 2, 3, 4, 5];
@@ -222,13 +249,52 @@ export default function Nest() {
     setSelected(id);
   };
 
+  // Store selected date range
+  const handleDateRangeChange = (dates) => {
+    setDateRange(dates);
+  };
+
+  // Apply filter when button is clicked
+  const handleApplyFilter = () => {
+    console.log("Filter clicked, dateRange:", dateRange);
+    if (dateRange && dateRange[0] && dateRange[1]) {
+      const startDate = dayjs(dateRange[0]).startOf('day');
+      const endDate = dayjs(dateRange[1]).endOf('day');
+      
+      console.log("Start date:", startDate.format('YYYY-MM-DD HH:mm:ss'));
+      console.log("End date:", endDate.format('YYYY-MM-DD HH:mm:ss'));
+      
+      const filtered = posts.filter((post) => {
+        if (!post.createdAt) {
+          console.log("Post without createdAt:", post.id);
+          return false;
+        }
+        const postDate = dayjs(post.createdAt);
+        const isInRange = postDate.isSameOrAfter(startDate) && postDate.isSameOrBefore(endDate);
+        console.log("Post", post.id, "date:", postDate.format('YYYY-MM-DD HH:mm:ss'), "in range:", isInRange);
+        return isInRange;
+      });
+      
+      console.log("Filtered posts count:", filtered.length);
+      setFilteredPosts(filtered);
+    } else {
+      console.log("Date range incomplete:", dateRange);
+    }
+  };
+
+  // Clear filter
+  const handleClearFilter = () => {
+    setDateRange([null, null]);
+    setFilteredPosts(posts);
+  };
+
   return (
     <>
       <div
+        className="nest-bg-root"
         style={{
           display: "flex",
           height: "100vh",
-          backgroundColor: "#f0f2f5",
           fontFamily: "Segoe UI, Arial, sans-serif",
         }}
       >
@@ -242,78 +308,112 @@ export default function Nest() {
             overflowY: "auto",
           }}
         >
+              <Input
+                    placeholder="Search..."
+                    prefix={<SearchOutlined />}
+                    size="large"
+                    style={{ marginBottom: 24 }}
+                  />
+              
+              <div style={{ marginBottom: "20px" }}>
+                <Typography.Text strong style={{ marginBottom: "10px", display: "block" }}>
+                  Filter by Date Range:
+                </Typography.Text>
+                <div style={{ display: "flex", gap: "10px", alignItems: "flex-end" }}>
+                  <DatePicker.RangePicker
+                    showTime={{ format: "HH:mm" }}
+                    format="YYYY-MM-DD HH:mm"
+                    onChange={handleDateRangeChange}
+                    style={{ flex: 1 }}
+                    placeholder={["Start Date", "End Date"]}
+                  />
+                  <Button 
+                    type="primary" 
+                    onClick={handleApplyFilter}
+                    style={{ backgroundColor: "#1890ff" }}
+                  >
+                    Filter
+                  </Button>
+                  <Button 
+                    onClick={handleClearFilter}
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </div>
+          
           <Title level={3} style={{ marginBottom: "20px" }}>
             Posts
           </Title>
 
-{posts.map((post) => (
-  <Card
-    key={post.id}
-    style={{
-      marginBottom: "20px",
-      cursor: "pointer",
-      border:
-        selectedPostId === post.id ? "2px solid #1890ff" : "1px solid #ddd",
-      backgroundColor:
-        selectedPostId === post.id ? "#f0f5ff" : "#fff",
-    }}
-    onClick={() => setSelectedPostId(post.id)}
-  >
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        marginBottom: "12px",
-      }}
-    >
-      <Avatar size={40} style={{ backgroundColor: "#87d068" }}>
-        {post.author.charAt(0)}
-      </Avatar>
-      <div style={{ marginLeft: "10px" }}>
-        <Text strong style={{ display: "block" }}>
-          {post.author}
-        </Text>
-        <Text type="secondary" style={{ fontSize: "12px" }}>
-          {post.date}
-        </Text>
-      </div>
-    </div>
+              {filteredPosts.map((post) => (
+            <Card
+              key={post.id}
+              fv
+              style={{
+                marginBottom: "20px",
+                cursor: "pointer",
+                border:
+                  selectedPostId === post.id
+                    ? "2px solid #1890ff"
+                    : "1px solid #ddd",
+                backgroundColor:
+                  selectedPostId === post.id ? "#f0f5ff" : "#fff",
+              }}
+              onClick={() => setSelectedPostId(post.id)}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  marginBottom: "12px",
+                }}
+              >
+                <Avatar size={40} style={{ backgroundColor: "#87d068" }}>
+                  {post.author.charAt(0)}
+                </Avatar>
+                <div style={{ marginLeft: "10px" }}>
+                  <Text strong style={{ display: "block" }}>
+                    {post.author}
+                  </Text>
+                  <Text type="secondary" style={{ fontSize: "12px" }}>
+                    {post.date}
+                  </Text>
+                </div>
+              </div>
 
-    {post.media?.type === "image" && (
-      <Image
-        width="100%"
-        src={post.image}
-        alt="post"
-        style={{ borderRadius: "8px", marginBottom: "12px" }}
-      />
-    )}
+              {post.media?.type === "image" && (
+                <Image
+                  width="50%"
+                  src={post.image}
+                  alt="post"
+                  style={{ borderRadius: "8px", marginBottom: "12px" }}
+                />
+              )}
 
-    {post.media?.type === "video" && (
-      <video
-        width="100%"
-        style={{ borderRadius: "8px", marginBottom: "12px" }}
-        controls
-      >
-        <source src={post.image} type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
-    )}
+              {post.media?.type === "video" && (
+                <video
+                  width="100%"
+                  style={{ borderRadius: "8px", marginBottom: "12px" }}
+                  poster="https://fastly.picsum.photos/id/46/3264/2448.jpg?hmac=ZHE8nk-Q9uRp4MxgKNvN7V7pYFvA-9BCv99ltY3HBv4"
+                  controls
+                >
+                  <source src={post.image} type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              )}
 
-    {!post.media && (
-      <div style={{ marginBottom: "12px", padding: "12px", backgroundColor: "#f0f2f5", borderRadius: "8px" }}>
-        <Text style={{ fontSize: "14px", color: "#65676b" }}>
-          No media attached
-        </Text>
-      </div>
-    )}
-
-    <Text
-      style={{ fontSize: "15px", display: "block", marginBottom: "12px" }}
-    >
-      {post.description}
-    </Text>
-  </Card>
-))}
+              <Text
+                style={{
+                  fontSize: "15px",
+                  display: "block",
+                  marginBottom: "12px",
+                }}
+              >
+                {post.description}
+              </Text>
+            </Card>
+          ))}
         </div>
 
         {/* --- RIGHT SIDE: SELECTED POST & COMMENTS --- */}
@@ -347,9 +447,9 @@ export default function Nest() {
                 </div>
               </div>
 
-                          {selectedPost.media?.type === "image" && (
+              {selectedPost.media?.type === "image" && (
                 <Image
-                  width="100%"
+                  width="50%"
                   src={selectedPost.image}
                   alt={selectedPost.image}
                   style={{ borderRadius: "8px", marginBottom: "12px" }}
@@ -360,6 +460,7 @@ export default function Nest() {
                 <video
                   width="100%"
                   style={{ borderRadius: "8px", marginBottom: "12px" }}
+                  poster="https://fastly.picsum.photos/id/46/3264/2448.jpg?hmac=ZHE8nk-Q9uRp4MxgKNvN7V7pYFvA-9BCv99ltY3HBv4"
                   controls
                 >
                   <source src={selectedPost.image} type="video/mp4" />
@@ -368,24 +469,71 @@ export default function Nest() {
               )}
 
               {!selectedPost.media && (
-                <div style={{ marginBottom: "12px", padding: "12px", backgroundColor: "#f0f2f5", borderRadius: "8px" }}>
-                  <Text style={{ fontSize: "14px", color: "#65676b" }}>
-                    No media attached
+                <div
+                  style={{
+                    marginBottom: "12px",
+                    padding: "12px",
+                    backgroundColor: "#f0f2f5",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: "15px",
+                      display: "block",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    {selectedPost.description}
                   </Text>
                 </div>
               )}
 
-              <div className="button-container" style={{ marginBottom: "20px" }}>
-                {buttons.map((id, index) => (
-                  <button
-                    key={id}
-                    className={`square-button ${selected === id ? "active" : ""}`}
-                    style={{ "--btn-color": colors[index] }}
-                    onClick={() => handleClick(id)}
-                  >
-                    {id}
-                  </button>
-                ))}
+              <div
+                className="button-container"
+                style={{ marginBottom: "20px", display: "flex", gap: 12 }}
+              >
+                {buttons.map((id, index) => {
+                  const count = postComments.reduce(
+                    (acc, c) => acc + countNodeDegree(c, id.toString()),
+                    0,
+                  );
+
+                  return (
+                    <div
+                      key={id}
+                      style={{
+                        color: "white",
+                        gap: "5px" /* Add s space between the buttons */,
+                        padding: "10px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: "black",
+                          backgroundColor: colors[index],
+                          padding: "10px 20px",
+                          borderRadius: "12px",
+                          fontWeight: "bold",
+                          marginBottom: 10,
+                        }}
+                      >
+                        {count}
+                      </div>
+                      <button
+                        className={`square-button ${selected === id ? "active" : ""}`}
+                        style={{ "--btn-color": colors[index] }}
+                        onClick={() => handleClick(id)}
+                      >
+                        {id}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
 
               <Typography.Title level={4} style={{ fontSize: "18px" }}>

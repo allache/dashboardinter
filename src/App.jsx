@@ -11,7 +11,7 @@ import { Avatar, Input, Space, Typography, Tooltip } from 'antd';
 
 import "antd/dist/antd.css";
 import "./App.css";
-  import Dashboard from "./components/dashboard";  
+  import Dashboard from "./components/Dashboard";  
   import Nest from "./components/nestcomment/nest";
 import { Home as HomePage } from "./components/Home";
 import NestedComments from "./components/NestedComments";

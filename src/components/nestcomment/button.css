@@ -5,8 +5,8 @@
 }
 
 .square-button {
-  width: 40px;         /* Small size */
-  height: 40px;        /* Matches width for square shape */
+  width: 80px;         /* Small size */
+  height: 50px;        /* Matches width for square shape */
   aspect-ratio: 1 / 1; /* Ensures it stays square */
   
   /* Styling to make them look like buttons */

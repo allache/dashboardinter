@@ -3,6 +3,7 @@ import { Avatar, Button, Input, Space, Typography, Tooltip } from 'antd';
 import { Card, Image } from 'antd'; // Add Image to your antd imports
 import { LikeFilled, LikeOutlined, DislikeFilled, DislikeOutlined, UserOutlined } from '@ant-design/icons';
 import initialComments from './comments.json';  
+import './nest-bg.css';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -146,12 +147,10 @@ const [comments, setComments] = useState(initialComments);
     setComments(updateNodes(comments));
   };
 return  (
-    <div style={{ 
+    <div className="nest-bg-root" style={{ 
       display: 'flex', 
       height: '100vh', // Full screen height
-      backgroundColor: '#f0f2f5',
       fontFamily: 'Segoe UI, Arial, sans-serif' 
-      
     }}>
       <h1>fvdsvdsvdsdsv</h1>
       {/* --- LEFT SIDE: THE POST --- */}
