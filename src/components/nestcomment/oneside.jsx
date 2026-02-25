@@ -4,6 +4,7 @@ import { Card, Image } from 'antd'; // Add Image to your antd imports
 import { LikeFilled, LikeOutlined, DislikeFilled, DislikeOutlined, UserOutlined } from '@ant-design/icons';
 import initialComments from './comments.json';  
 import './nest-bg.css';
+import dayjs from 'dayjs';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -57,6 +58,13 @@ const handleLike = () => {
             maxWidth: '90%'
           }}>
             <Text strong style={{ fontSize: '13px', display: 'block' }}>{comment.author}</Text>
+            {comment.date || comment.createdAt ? (
+              <Text type="secondary" style={{ fontSize: '11px', display: 'block' }}>
+                {comment.date
+                  ? comment.date
+                  : dayjs(comment.createdAt).format('MMMM D [at] h:mm A')}
+              </Text>
+            ) : null}
             <Text style={{ fontSize: '14px', lineHeight: '1.2' }}>{comment.content}</Text>
           </div>
 
@@ -135,9 +143,17 @@ const [comments, setComments] = useState(initialComments);
     const updateNodes = (list) => {
       return list.map(node => {
         if (node.id === parentId) {
+          const now = new Date();
           return {
             ...node,
-            children: [...node.children, { id: Date.now().toString(), author: 'Guest User', content: text, children: [] }]
+            children: [...node.children, {
+              id: Date.now().toString(),
+              author: 'Guest User',
+              content: text,
+              createdAt: now.toISOString(),
+              date: dayjs(now).format('MMMM D [at] h:mm A'),
+              children: []
+            }]
           };
         }
         if (node.children) return { ...node, children: updateNodes(node.children) };

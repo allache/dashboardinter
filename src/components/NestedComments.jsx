@@ -9,13 +9,15 @@ const initialComments = [
     id: 1,
     author: "Ahmed",
     content: "This is the first comment",
-    datetime: "2026-01-06",
+    createdAt: "2026-01-06T00:00:00",
+    date: "January 6 at 12:00 AM",
     replies: [
       {
         id: 2,
         author: "Sara",
         content: "This is a reply",
-        datetime: "2026-01-06",
+        createdAt: "2026-01-06T00:05:00",
+        date: "January 6 at 12:05 AM",
         replies: [],
       },
     ],
@@ -28,6 +30,7 @@ export default function NestedComments() {
   const [activeReply, setActiveReply] = useState(null);
 
   const addReply = (parentId) => {
+    const now = dayjs();
     const loop = (list) =>
       list.map((item) => {
         if (item.id === parentId) {
@@ -39,7 +42,8 @@ export default function NestedComments() {
                 id: Date.now(),
                 author: "You",
                 content: replyText,
-                datetime: dayjs().format("YYYY-MM-DD HH:mm"),
+                createdAt: now.toISOString(),
+                date: now.format("YYYY-MM-DD HH:mm"),
                 replies: [],
               },
             ],
@@ -60,7 +64,7 @@ export default function NestedComments() {
           author={item.author}
           avatar={<Avatar>{item.author[0]}</Avatar>}
           content={item.content}
-          datetime={item.datetime}
+          datetime={item.date || item.datetime || item.createdAt}
           actions={[
             <span onClick={() => setActiveReply(item.id)}>Reply</span>,
           ]}

@@ -80,6 +80,17 @@ const CommentItem = ({ comment, onAddReply }) => {
             <Text strong style={{ fontSize: "13px", display: "block" }}>
               {comment.author}
             </Text>
+            {/* show timestamp if available */}
+            {comment.date || comment.createdAt ? (
+              <Text
+                type="secondary"
+                style={{ fontSize: "11px", display: "block" }}
+              >
+                {comment.date
+                  ? comment.date
+                  : dayjs(comment.createdAt).format("MMMM D [at] h:mm A")}
+              </Text>
+            ) : null}
             <Text style={{ fontSize: "14px", lineHeight: "1.2" }}>
               {comment.content}
             </Text>
@@ -215,6 +226,8 @@ export default function Nest() {
                 content: text,
                 colordegree: "#3df433",
                 degree: "0",
+                createdAt: new Date().toISOString(),
+                date: dayjs().format("MMMM D [at] h:mm A"),
                 children: [],
               },
             ],
